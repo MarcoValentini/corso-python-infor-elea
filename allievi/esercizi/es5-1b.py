@@ -13,3 +13,20 @@
 # dei numeri dispari maggiori di 10 dal dizionario
 # 5. Stampare tutte le liste create
 
+numeri = [n for n in range(1,21)]
+
+diz_numeri = {
+    n: {
+        "tipo": "pari" if n % 2 == 0 else "dispari",
+        "quadrato": n ** 2
+    } for n in numeri
+}
+# print(diz_numeri)
+
+numeri_pari = [n for n, info in diz_numeri.items() if info["tipo"] == "pari"]
+quadrati = [info["quadrato"] for info in diz_numeri.values()]
+qdm10 = [info["quadrato"] for num, info in diz_numeri.items() if info["tipo"] == "dispari" and num > 10]
+
+print("numeri_pari: ", numeri_pari)
+print("quadrati: ", quadrati)
+print("quadrati di numeri dispari maggiori di 10: ", qdm10)
