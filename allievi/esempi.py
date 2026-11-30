@@ -51,6 +51,10 @@ import random
 # df["fascia"] = ["economico" if p < 20 else "standard" for p in df["prezzo"]]
 # print(df)
 
+import sys, random
+print(random.randint(1,5))
+
+sys.exit()
 nomi = ["Anna", "Carlo", "bruno"]
 # Le lettere maiuscole hanno un valore ASCII inferiore, quindi vengono ordinate prima
 print(sorted(nomi))  # ['Anna', 'Carlo', 'bruno']
