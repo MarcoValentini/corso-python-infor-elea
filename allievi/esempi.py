@@ -50,3 +50,9 @@ import random
 # })
 # df["fascia"] = ["economico" if p < 20 else "standard" for p in df["prezzo"]]
 # print(df)
+
+nomi = ["Anna", "Carlo", "bruno"]
+# Le lettere maiuscole hanno un valore ASCII inferiore, quindi vengono ordinate prima
+print(sorted(nomi))  # ['Anna', 'Carlo', 'bruno']
+# Per ovviare a questo si può passare il parametro opzionale key per ordinare secondo gli elementi in minuscolo
+print(sorted(nomi, key=str.lower))  # ['Anna', 'Bruno', 'carlo']
