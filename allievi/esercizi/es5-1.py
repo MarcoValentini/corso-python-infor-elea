@@ -9,3 +9,4 @@
 # 4. Utilizzare una list comprehension per creare una lista con i quadrati
 # dei numeri dispari maggiori di 10 dalla lista originale
 # 5. Stampare tutte le liste create
+
