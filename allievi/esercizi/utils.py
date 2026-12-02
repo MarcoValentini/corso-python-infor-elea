@@ -2,7 +2,7 @@ def clean_text(
     value,  # argomento posizionale obbligatorio
     *,  # da qui in poi argomenti keyword-only con valore di default, e quindi opzionali
     strip=True,
-    collapse_spaces=False,
+    collapse_spaces=True,
     allow_empty=False,
 ):
     """Normalizza un input testuale e restituisce una stringa valida.

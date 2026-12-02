@@ -1,3 +1,6 @@
+import sys
+# sys.exit()
+
 # import math
 # numero = 3.3
 # parte_decimale = numero - math.floor(numero)
@@ -51,12 +54,11 @@ import random
 # df["fascia"] = ["economico" if p < 20 else "standard" for p in df["prezzo"]]
 # print(df)
 
-import sys, random
-print(random.randint(1,5))
-
-sys.exit()
-nomi = ["Anna", "Carlo", "bruno"]
-# Le lettere maiuscole hanno un valore ASCII inferiore, quindi vengono ordinate prima
-print(sorted(nomi))  # ['Anna', 'Carlo', 'bruno']
-# Per ovviare a questo si può passare il parametro opzionale key per ordinare secondo gli elementi in minuscolo
-print(sorted(nomi, key=str.lower))  # ['Anna', 'Bruno', 'carlo']
+# import random
+# print(random.randint(1,5))
+#
+# nomi = ["Anna", "Carlo", "bruno"]
+# # Le lettere maiuscole hanno un valore ASCII inferiore, quindi vengono ordinate prima
+# print(sorted(nomi))  # ['Anna', 'Carlo', 'bruno']
+# # Per ovviare a questo si può passare il parametro opzionale key per ordinare secondo gli elementi in minuscolo
+# print(sorted(nomi, key=str.lower))  # ['Anna', 'Bruno', 'carlo']
