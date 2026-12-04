@@ -45,7 +45,7 @@ def clean_text(
 def parse_number(
     value,
     *,
-    number_type=float,
+    number_type=None,
     allow_negative=True,
     allow_zero=True,
     min_value=None,
@@ -55,7 +55,10 @@ def parse_number(
 
     Args:
         value: valore numerico o stringa da convertire.
-        number_type: tipo desiderato, normalmente int o float.
+        number_type: se None, la funzione rileva automaticamente il
+                     tipo (int per input senza parte decimale; float
+                     per input con parte decimale). Se specificato,
+                     deve essere int o float.
         allow_negative: se False, rifiuta i valori negativi.
         allow_zero: se False, rifiuta lo zero.
         min_value: valore minimo consentito.
@@ -68,63 +71,79 @@ def parse_number(
         TypeError: se number_type non è int o float.
         ValueError: per conversione non valida o vincoli non rispettati.
     """
-    if number_type not in (int, float):
-        raise TypeError("number_type deve essere int oppure float.")
+
+    if number_type not in (None, int, float):
+        raise TypeError("number_type deve essere None, int oppure float.")
 
     if isinstance(value, bool):
         raise ValueError("Un valore booleano non è un input numerico valido.")
 
-    if isinstance(value, (int, float)):
+    if isinstance(value, int):
         number = value
+        detected_type = int
+
+    elif isinstance(value, float):
+        number = value
+        detected_type = float
 
     elif isinstance(value, str):
         text = value.strip().replace("\u00a0", " ")
 
-        # Rimuove separatori di migliaia non ambigui:
-        # apostrofo, spazio e spazio non divisibile.
+        # Rimuove separatori di migliaia non ambigui
         text = text.replace("'", "")
         text = text.replace("\u202f", "")
         text = text.replace(" ", "")
 
-        if number_type is int:
-            # Per gli interi, punto e virgola sono trattati come separatori
-            # di migliaia; vengono quindi rimossi.
-            text = text.replace(".", "").replace(",", "")
+        if not text:
+            raise ValueError("L'input numerico non può essere vuoto.")
+
+        has_comma = "," in text
+        has_dot = "." in text
+
+        if has_comma and has_dot:
+            if text.rfind(",") > text.rfind("."):
+                # Formato italiano: 1.234,56
+                text = text.replace(".", "").replace(",", ".")
+                detected_type = float
+            else:
+                # Formato inglese: 1,234.56
+                text = text.replace(",", "")
+                detected_type = float
+
+        elif has_comma:
+            last_group = text.split(",")[-1]
+
+            if len(last_group) == 3 and len(text.split(",")) > 1:
+                # 1,234 -> intero con separatore migliaia
+                text = text.replace(",", "")
+                detected_type = int
+            else:
+                # 1,5 -> decimale
+                text = text.replace(",", ".")
+                detected_type = float
+
+        elif has_dot:
+            last_group = text.split(".")[-1]
+
+            if len(last_group) == 3 and len(text.split(".")) > 1:
+                # 1.234 -> intero con separatore migliaia
+                text = text.replace(".", "")
+                detected_type = int
+            else:
+                # 1.5 -> decimale
+                detected_type = float
 
         else:
-            # Gestione dei formati decimali per i float.
-            if "," in text and "." in text:
-                # Formato italiano: 1.234,56
-                if text.rfind(",") > text.rfind("."):
-                    text = text.replace(".", "").replace(",", ".")
+            # 42 -> intero
+            detected_type = int
 
-                # Formato inglese: 1,234.56
-                else:
-                    text = text.replace(",", "")
-
-            elif "," in text:
-                decimal_part = text.split(",")[-1]
-
-                # 1,234 -> 1234 (separatore migliaia)
-                if len(decimal_part) == 3 and len(text.split(",")) > 1:
-                    text = text.replace(",", "")
-
-                # 1,5 -> 1.5 (separatore decimale)
-                else:
-                    text = text.replace(",", ".")
-
-            elif "." in text:
-                decimal_part = text.split(".")[-1]
-
-                # 1.234 -> 1234 (separatore migliaia)
-                if len(decimal_part) == 3 and len(text.split(".")) > 1:
-                    text = text.replace(".", "")
+        target_type = number_type if number_type is not None else detected_type
 
         try:
-            number = number_type(text)
+            number = target_type(text)
         except ValueError as exc:
             raise ValueError(
-                f"Impossibile convertire {value!r} in {number_type.__name__}."
+                f"Impossibile convertire {value!r} in {target_type.__name__}."
             ) from exc
 
     else:
