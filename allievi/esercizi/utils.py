@@ -43,8 +43,8 @@ def clean_text(
 
 
 def parse_number(
-    value, # argomento posizionale obbligatorio
-    *,  # da qui in poi argomenti keyword-only con valore di default, e quindi opzionali
+    value,
+    *,
     number_type=float,
     allow_negative=True,
     allow_zero=True,
@@ -76,12 +76,49 @@ def parse_number(
 
     if isinstance(value, (int, float)):
         number = value
+
     elif isinstance(value, str):
         text = value.strip().replace("\u00a0", " ")
 
-        # Supporta il separatore decimale italiano solo per i float.
-        if number_type is float and "," in text and "." not in text:
-            text = text.replace(",", ".")
+        # Rimuove separatori di migliaia non ambigui:
+        # apostrofo, spazio e spazio non divisibile.
+        text = text.replace("'", "")
+        text = text.replace("\u202f", "")
+        text = text.replace(" ", "")
+
+        if number_type is int:
+            # Per gli interi, punto e virgola sono trattati come separatori
+            # di migliaia; vengono quindi rimossi.
+            text = text.replace(".", "").replace(",", "")
+
+        else:
+            # Gestione dei formati decimali per i float.
+            if "," in text and "." in text:
+                # Formato italiano: 1.234,56
+                if text.rfind(",") > text.rfind("."):
+                    text = text.replace(".", "").replace(",", ".")
+
+                # Formato inglese: 1,234.56
+                else:
+                    text = text.replace(",", "")
+
+            elif "," in text:
+                decimal_part = text.split(",")[-1]
+
+                # 1,234 -> 1234 (separatore migliaia)
+                if len(decimal_part) == 3 and len(text.split(",")) > 1:
+                    text = text.replace(",", "")
+
+                # 1,5 -> 1.5 (separatore decimale)
+                else:
+                    text = text.replace(",", ".")
+
+            elif "." in text:
+                decimal_part = text.split(".")[-1]
+
+                # 1.234 -> 1234 (separatore migliaia)
+                if len(decimal_part) == 3 and len(text.split(".")) > 1:
+                    text = text.replace(".", "")
 
         try:
             number = number_type(text)
@@ -89,6 +126,7 @@ def parse_number(
             raise ValueError(
                 f"Impossibile convertire {value!r} in {number_type.__name__}."
             ) from exc
+
     else:
         raise ValueError(
             f"Tipo di input non supportato: {type(value).__name__}."
@@ -111,6 +149,7 @@ def parse_number(
         )
 
     return number
+
 
 def media(*valori):
     """Media dei valori ricevuti."""
