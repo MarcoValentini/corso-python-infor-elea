@@ -34,14 +34,3 @@ while True:
 		break
 	except ValueError as err:
 		print(f"Input non valido: {err}")
-
-from utils import clean_text
-
-while True:
-	try:
-		titolo = input("Inserire un titolo: ")
-		titolo = clean_text(titolo).capitalize()
-		print(titolo)
-		break
-	except ValueError as err:
-		print(f"Input non valido: {err}")
